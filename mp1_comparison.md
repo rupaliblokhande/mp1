@@ -4,10 +4,10 @@ Run mode: **openai**. Values below are from live OpenAI API calls.
 
 | Strategy | Calls | Accuracy (mean of 3) | Parse rate | Judge score (1-4) | Total cost (USD) | Latency p50 (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| zero_shot | 10 | 2.200 | 100.0% | 2.60 | $0.011983 | 3.370454 |
-| few_shot | 10 | 3.000 | 100.0% | 4.00 | $0.010854 | 3.085392 |
-| structured | 10 | 3.000 | 100.0% | 4.00 | $0.010909 | 2.974485 |
-| cot | 10 | 3.000 | 100.0% | 4.00 | $0.011102 | 3.382644 |
+| zero_shot | 10 | 3.000 | 100.0% | 4.00 | $0.010603 | 3.142018 |
+| few_shot | 10 | 3.000 | 100.0% | 4.00 | $0.010894 | 2.844681 |
+| structured | 10 | 3.000 | 100.0% | 4.00 | $0.010959 | 2.802370 |
+| cot | 10 | 3.000 | 100.0% | 4.00 | $0.011006 | 3.362909 |
 
 ## Interpretation
 

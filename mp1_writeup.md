@@ -2,30 +2,34 @@
 
 ## 1. Which strategy won?
 
-In the live run (gpt-4o-mini, temperature 0.0, judged by gpt-4o), **few-shot,
-structured and chain-of-thought tied on quality**: each averaged 3.000 of 3
-correct fields, parsed 100% of the time, and scored 4.00 on the four-point judge
-rubric. Zero-shot was clearly last on quality at 2.200 accuracy and 2.60 judge,
-even though it also parsed 100%, so its loss was in field content, not output
-format. Cost and latency barely separated the strategies: total cost ran from
-$0.0109 (few-shot) to $0.0120 (zero-shot) and p50 latency from 2.97 s
-(structured) to 3.38 s (chain-of-thought), and both include the judge calls.
-Because quality is tied, I would break the tie on the output contract:
-structured had the second-lowest cost, the fastest p50, and an explicit schema
-and persona that do not depend on examples staying current.
+In the live run (gpt-4o-mini, temperature 0.0, judged by gpt-4o), **all four
+strategies tied on quality**: each averaged 3.000 of 3 correct fields, parsed
+100% of the time, and scored 4.00 on the four-point judge rubric. Only cost and
+latency separated them, and only slightly. Total cost ran from $0.0106
+(zero-shot) to $0.0110 (chain-of-thought), but the gpt-4o judge calls are about
+97% of that; extraction alone cost $0.0003 (zero-shot) to $0.0006
+(chain-of-thought), because chain-of-thought wrote the most output (593 tokens
+against 207 for few-shot). Structured had the fastest p50 at 2.80 s and
+chain-of-thought the slowest at 3.36 s. Because quality is tied, I would pick
+**structured** on the tie-break: it was fastest and its explicit schema fixes
+the key names, which zero-shot did not (see below).
 
 ## 2. What was surprising?
 
 The most important edge case was **J10**. The posting deliberately states no
 specific years requirement, so `null` is correct, and a weak prompt can turn
 "PhD preferred" or "demonstrated impact" into a guessed number. I expected
-zero-shot to fail here, but in the live run **all four strategies returned
-`null`**, so gpt-4o-mini did not take the bait. The gap was elsewhere:
-zero-shot dropped to 2.200 accuracy with no parsing failures, which shows that
-a response can be valid JSON and still be wrong. The structured prompt's
-explicit "do not infer" rule and schema remain cheap insurance against the J10
-failure mode, but this run does not show that they were needed. Chain-of-thought
-also matched the best strategies despite its extra reasoning text, because the
+zero-shot to fail here, but **all four strategies ended up with `null`** (zero-shot
+wrote "not specified", which my normaliser maps to `null`), so
+gpt-4o-mini did not take the bait. The bigger surprise was my own bug. My first
+live run showed zero-shot at only 2.200 accuracy, but the model had answered
+correctly; it just named the years field `minimum_years_of_experience` while my
+normaliser only knew `minimum_years_experience`, so the value was dropped and
+the judge was shown `null`. After I made the key matching tolerant, zero-shot
+scored 3.000. The lesson is that without a schema, zero-shot answers vary in
+their key names (it used two different spellings in one run), and that this
+shows up as a scoring problem unless the parser is defensive. Chain-of-thought
+matched the best strategies despite its extra reasoning text, because the
 parser locates the final JSON object inside the prose.
 
 ## 3. What would I use for my capstone?
@@ -39,10 +43,11 @@ the primary JSON payload.
 
 ## 4. What would I try next?
 
-Given another day, I would first rerun the live experiment several times at
-temperature 0 and report the spread, because my two live runs already differed
-slightly (zero-shot judge score 2.50 in one and 2.60 in the other). I would
-also report p50/p95 latency, then add 20-30 domain-specific edge cases, since
-ten snippets are too few to separate three tied strategies. After that I would
-calibrate the judge against a human-scored subset and test pairwise judging to
-expose disagreement that a single 1-4 score hides.
+Given another day, I would first add 20-30 harder and messier snippets, because
+ten snippets all scored perfectly and cannot separate four tied strategies. I
+would rerun the live experiment several times at temperature 0 and report the
+spread, since my live runs already differed slightly in latency (zero-shot p50
+was 3.37 s in one run and 3.14 s in another). I would also test enforcing the
+schema with the API's JSON mode so key names cannot drift, report p50/p95
+latency, calibrate the judge against a human-scored subset, and try pairwise
+judging to expose disagreement that a single 1-4 score hides.
