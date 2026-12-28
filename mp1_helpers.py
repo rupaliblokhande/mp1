@@ -125,6 +125,12 @@ def normalise_extraction(value: dict[str, Any] | None) -> dict[str, Any] | None:
         extraction[canonical] = next(
             (value[key] for key in candidates if key in value), None
         )
+    # Models invent years keys such as "minimum_years_of_experience"; fall
+    # back to any key naming years rather than silently dropping the value.
+    if not any(key in value for key in aliases["years_experience_required"]):
+        extraction["years_experience_required"] = next(
+            (value[key] for key in value if "year" in key.lower()), None
+        )
     extraction["years_experience_required"] = normalise_years(
         extraction["years_experience_required"]
     )
@@ -504,4 +510,83 @@ def comparison_markdown(
             f"- `{strategy}` returned `{display_years}` for J10; "
             "the correct value is `null`."
         )
+    return "\n".join(lines) + "\n"
+
+
+def per_snippet_markdown(
+    records: list[dict[str, Any]],
+    gold_by_id: Mapping[str, Mapping[str, Any]],
+    strategies: Mapping[str, Any],
+) -> str:
+    """Build a per-snippet table of what each strategy returned.
+
+    Every snippet gets one reference row from the golden set followed by one
+    row per strategy, with separate Company, Role, and Years of experience
+    columns. Each strategy row also shows the LLM-judge score out of four (the
+    1-4 rubric), marks answers the judge flagged as fabricated, and shows the
+    field accuracy out of three. Unparseable responses show ``unparseable``.
+
+    Returns:
+        A Markdown table with one row per snippet and source.
+    """
+
+    def text(value: Any) -> str:
+        return ("null" if value is None else str(value)).replace("|", "\\|")
+
+    header = [
+        "Snippet",
+        "Source",
+        "Company",
+        "Role",
+        "Years of experience",
+        "Judge score (1-4)",
+        "Accuracy (0-3)",
+    ]
+    lines = [
+        "| " + " | ".join(header) + " |",
+        "|---|---|---|---|---:|---:|---:|",
+    ]
+    by_key = {(r["snippet_id"], r["strategy"]): r for r in records}
+    for snippet_id in sorted(gold_by_id):
+        gold = gold_by_id[snippet_id]
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    snippet_id.upper(),
+                    "**golden**",
+                    text(gold["company"]),
+                    text(gold["role"]),
+                    text(gold["years_experience_required"]),
+                    "",
+                    "",
+                ]
+            )
+            + " |"
+        )
+        for strategy in strategies:
+            record = by_key[(snippet_id, strategy)]
+            extraction = record["parsed_extraction"]
+            if extraction is None:
+                fields = ["unparseable", "unparseable", "unparseable"]
+            else:
+                fields = [
+                    text(extraction.get("company")),
+                    text(extraction.get("role")),
+                    text(extraction.get("years_experience_required")),
+                ]
+            flag = " (fabricated)" if record["fabricated_information"] else ""
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        "",
+                        strategy,
+                        *fields,
+                        f"{record['llm_judge_score']}/4{flag}",
+                        f"{record['accuracy']}/3",
+                    ]
+                )
+                + " |"
+            )
     return "\n".join(lines) + "\n"
