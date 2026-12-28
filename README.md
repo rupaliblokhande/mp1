@@ -56,6 +56,7 @@ $env:OPENAI_API_KEY = "..."
 python mp1_prompt_lab.py --mode openai
 ```
 
+
 For a dependency-light development check without an API key:
 
 ```bash
