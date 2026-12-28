@@ -9,6 +9,7 @@ chain-of-thought prompting on the same ten job-posting extraction task.
 |---|---|
 | `mp1_prompt_lab.ipynb` | Executable notebook with the complete experiment |
 | `mp1_prompt_lab.py` | Runnable source version of the same implementation |
+| `mp1_helpers.py` | Documented parsing, scoring, cost, and reporting helpers |
 | `mp1_comparison.md` | Generated strategy comparison and J10 null-value check |
 | `mp1_writeup.md` | One-page reflection and recommendation |
 | `run_results.jsonl` | Per-call outputs and scores for auditability |
@@ -20,8 +21,24 @@ chain-of-thought prompting on the same ten job-posting extraction task.
 Use Python 3.10 or newer:
 
 ```bash
+cd "/mnt/c/AI/graded-projects/m1/week5-m1-lab"
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python mp1_prompt_lab.py --mode auto
+#Run the offline verification:
+python mp1_prompt_lab.py --mode offline
+#python mp1_prompt_lab.py --mode auto
+To run the real OpenAI evaluation:
+export OPENAI_API_KEY="your-key"
+python mp1_prompt_lab.py --mode openai
+
+To launch Jupyter:
+python -m pip install jupyter
+jupyter notebook mp1_prompt_lab.ipynb
+#In Jupyter, choose Kernel → Restart & Run All.
+
 ```
 
 `auto` uses live OpenAI calls when `OPENAI_API_KEY` is present. To explicitly

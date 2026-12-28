@@ -4,10 +4,10 @@ Run mode: **offline**. Values below are deterministic offline verification metri
 
 | Strategy | Calls | Accuracy (mean of 3) | Parse rate | Judge score (1-4) | Total cost (USD) | Latency p50 (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| zero_shot | 10 | 2.600 | 90.0% | 3.50 | $0.000000 | 0.000567 |
-| few_shot | 10 | 3.000 | 100.0% | 4.00 | $0.000000 | 0.000200 |
-| structured | 10 | 3.000 | 100.0% | 4.00 | $0.000000 | 0.000172 |
-| cot | 10 | 2.500 | 90.0% | 3.40 | $0.000000 | 0.000232 |
+| zero_shot | 10 | 2.600 | 90.0% | 3.50 | $0.000000 | 0.000289 |
+| few_shot | 10 | 3.000 | 100.0% | 4.00 | $0.000000 | 0.000145 |
+| structured | 10 | 3.000 | 100.0% | 4.00 | $0.000000 | 0.000149 |
+| cot | 10 | 2.500 | 90.0% | 3.40 | $0.000000 | 0.000150 |
 
 ## Interpretation
 
